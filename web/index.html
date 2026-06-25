@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Paper Multi-Label Classifier</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <span class="logo-icon">⚡</span>
+                <div class="logo-text">
+                    <h1>AcademicML</h1>
+                    <span class="logo-sub">Text Classifier</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="sandbox">
+                    <span class="nav-icon">🧪</span> Sandbox Classifier
+                </button>
+                <button class="nav-item" data-tab="dataset">
+                    <span class="nav-icon">📊</span> Dataset Insights
+                </button>
+                <button class="nav-item" data-tab="performance">
+                    <span class="nav-icon">📈</span> Model Performance
+                </button>
+                <button class="nav-item" data-tab="boundaries">
+                    <span class="nav-icon">🔮</span> Decision Space
+                </button>
+            </nav>
+            <div class="model-badge">
+                <div class="badge-title">Model Status</div>
+                <div class="badge-status"><span class="status-indicator"></span> Logistic Regression</div>
+                <div class="badge-meta">GridSearchCV • OneVsRest</div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Sandbox Tab -->
+            <section id="tab-sandbox" class="tab-pane active">
+                <header class="content-header">
+                    <h2>Sandbox Text Classification</h2>
+                    <p>Enter an academic paper abstract below to classify it across five core domains in real-time.</p>
+                </header>
+
+                <div class="grid-layout">
+                    <!-- Input Section -->
+                    <div class="card card-input">
+                        <h3>Abstract Input</h3>
+                        <p class="card-desc">Type your abstract or select one of the pre-loaded examples below.</p>
+                        
+                        <div class="examples-container">
+                            <span class="example-label">Try an example:</span>
+                            <div class="example-buttons" id="example-buttons">
+                                <!-- Loaded dynamically via JS -->
+                            </div>
+                        </div>
+
+                        <textarea id="abstract-input" placeholder="Paste academic paper abstract here... (e.g. 'In this paper, we present a novel convolutional neural network architecture for real-time object detection...')"></textarea>
+                        
+                        <div class="action-row">
+                            <button id="clear-btn" class="btn btn-secondary">Clear</button>
+                            <button id="classify-btn" class="btn btn-primary">Classify Abstract</button>
+                        </div>
+                    </div>
+
+                    <!-- Output Section -->
+                    <div class="card card-output">
+                        <h3>Prediction Results</h3>
+                        <p class="card-desc">Probability distributions and detected multi-label domains.</p>
+                        
+                        <div id="loading-overlay" class="loading-overlay hidden">
+                            <div class="spinner"></div>
+                            <span>Running inference pipeline...</span>
+                        </div>
+
+                        <div id="results-placeholder" class="results-placeholder">
+                            <div class="placeholder-icon">🔍</div>
+                            <p>Ready for classification. Enter text and click "Classify Abstract".</p>
+                        </div>
+
+                        <div id="results-display" class="results-display hidden">
+                            <div class="inference-meta">
+                                <span>Inference time: <strong id="inference-time">0.00 ms</strong></span>
+                                <span>Cleaned Words: <strong id="cleaned-words-count">0</strong></span>
+                            </div>
+
+                            <div class="prediction-chips" id="predicted-chips">
+                                <!-- Dynamically populated -->
+                            </div>
+
+                            <div class="metrics-bars" id="metrics-bars">
+                                <!-- Dynamically populated -->
+                            </div>
+
+                            <div class="preprocessing-view">
+                                <h4>Preprocessed Text (Input to Vectorizer)</h4>
+                                <pre id="preprocessed-text"></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dataset Tab -->
+            <section id="tab-dataset" class="tab-pane">
+                <header class="content-header">
+                    <h2>Dataset Insights</h2>
+                    <p>Analysis of label frequencies, overlaps, and document sizes from the training set.</p>
+                </header>
+                
+                <div class="visuals-grid">
+                    <div class="card visual-card">
+                        <h3>Label Frequencies</h3>
+                        <p class="card-desc">How often each academic domain appears in the synthetic dataset.</p>
+                        <div class="image-wrapper">
+                            <img src="/plots/label_frequencies.png" alt="Label Frequencies" class="interactive-img">
+                        </div>
+                    </div>
+                    
+                    <div class="card visual-card">
+                        <h3>Label Co-occurrence Heatmap</h3>
+                        <p class="card-desc">Correlations and joint occurrences between domains (e.g., CV + ML).</p>
+                        <div class="image-wrapper">
+                            <img src="/plots/cooccurrence_heatmap.png" alt="Co-occurrence Heatmap" class="interactive-img">
+                        </div>
+                    </div>
+                    
+                    <div class="card visual-card">
+                        <h3>Label Cardinality</h3>
+                        <p class="card-desc">Distribution of the number of labels assigned per paper abstract.</p>
+                        <div class="image-wrapper">
+                            <img src="/plots/label_cardinality.png" alt="Label Cardinality" class="interactive-img">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Performance Tab -->
+            <section id="tab-performance" class="tab-pane">
+                <header class="content-header">
+                    <h2>Model Performance & Metrics</h2>
+                    <p>Cross-validation grid search results, overall model metrics, and classification confusions.</p>
+                </header>
+
+                <div class="visuals-grid">
+                    <div class="card visual-card">
+                        <h3>Global Metrics</h3>
+                        <p class="card-desc">Precision, Recall, F1 (Micro/Macro/Weighted) and Hamming Loss.</p>
+                        <div class="image-wrapper">
+                            <img src="/plots/global_metrics.png" alt="Global Metrics" class="interactive-img">
+                        </div>
+                    </div>
+
+                    <div class="card visual-card">
+                        <h3>Confusion Matrices</h3>
+                        <p class="card-desc">Individual confusion matrices for each of the 5 binary estimators (OneVsRest).</p>
+                        <div class="image-wrapper">
+                            <img src="/plots/confusion_matrices.png" alt="Confusion Matrices" class="interactive-img">
+                        </div>
+                    </div>
+
+                    <div class="card visual-card">
+                        <h3>Grid Search Hyperparameter Tuning</h3>
+                        <p class="card-desc">Regularization strength C vs penalty type (L1 / L2) cross-validation scores.</p>
+                        <div class="image-wrapper">
+                            <img src="/plots/grid_search_results.png" alt="Grid Search Results" class="interactive-img">
+                        </div>
+                    </div>
+
+                    <div class="card visual-card">
+                        <h3>Per-Label Performance Comparison</h3>
+                        <p class="card-desc">Recall, Precision, and F1 comparison across the different target labels.</p>
+                        <div class="image-wrapper">
+                            <img src="/plots/per_label_prf.png" alt="Per-Label PRF" class="interactive-img">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Boundaries Tab -->
+            <section id="tab-boundaries" class="tab-pane">
+                <header class="content-header">
+                    <h2>Decision Boundaries & Feature Space</h2>
+                    <p>Low-dimensional projections of high-dimensional TF-IDF features and classification boundaries.</p>
+                </header>
+
+                <div class="visuals-grid">
+                    <div class="card visual-card">
+                        <h3>PCA (Principal Component Analysis) Projection</h3>
+                        <p class="card-desc">Linear dimension reduction (2D projection) of TF-IDF feature space.</p>
+                        <div class="image-wrapper">
+                            <img src="/plots/decision_boundaries_pca.png" alt="PCA Projections" class="interactive-img">
+                        </div>
+                    </div>
+
+                    <div class="card visual-card">
+                        <h3>t-SNE Projection</h3>
+                        <p class="card-desc">Non-linear projection using t-Distributed Stochastic Neighbor Embedding.</p>
+                        <div class="image-wrapper">
+                            <img src="/plots/decision_boundaries_tsne.png" alt="t-SNE Projections" class="interactive-img">
+                        </div>
+                    </div>
+
+                    <div class="card visual-card full-width">
+                        <h3>Top TF-IDF Term Weights</h3>
+                        <p class="card-desc">Features with the highest IDF weight (most informative terms across the corpus).</p>
+                        <div class="image-wrapper">
+                            <img src="/plots/top_tfidf_features.png" alt="Top TF-IDF Features" class="interactive-img">
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Image Modal for Fullscreen View -->
+    <div id="image-modal" class="modal hidden">
+        <span class="modal-close">&times;</span>
+        <img class="modal-content" id="modal-img">
+        <div id="modal-caption"></div>
+    </div>
+    
+    <script src="/script.js"></script>
+</body>
+</html>
